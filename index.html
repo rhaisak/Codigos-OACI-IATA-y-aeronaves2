@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Códigos OACI / IATA y Aeronaves – Set 2</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:1000px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:16px}
+.options button{display:block;width:100%;margin:4px 0;padding:10px;border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#eee;text-align:left}
+.options button.correct{background:#c8f7c5;border-color:#2ecc71}
+.options button.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{font-size:.9em;margin-top:5px}
+#score{font-weight:bold;margin:15px 0}
+#final{display:none;text-align:center}
+#finish{background:#333;color:#fff;padding:10px 20px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Códigos OACI / IATA y Aeronaves – Test (Set 2)</h1>
+<div id="score">Aciertos: 0 | Errores: 0</div>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()">Finalizar test</button>
+<div id="final"></div>
+</div>
+
+<script>
+const questions = [
+{q:"1. El indicador OACI de aeródromo se utiliza principalmente para:",a:["Uso comercial","Radiotelefonía","Identificación ATS/AIS","Marketing"],c:2,e:"Uso operativo, no comercial."},
+{q:"2. Un indicador OACI nunca contiene:",a:["Letras","Números","Cuatro caracteres","Asignación regional"],c:1,e:"Siempre letras."},
+{q:"3. La letra inicial OACI 'E' identifica:",a:["España peninsular","Europa norte","Área AFS","Región IATA"],c:2,e:"Área de encaminamiento."},
+{q:"4. La letra 'L' como segunda letra OACI corresponde a:",a:["Portugal","España","Italia","Francia"],c:1,e:"Estado español peninsular."},
+{q:"5. Un helipuerto puede tener indicador OACI:",a:["Nunca","Solo militar","Sí, si está designado","Solo IATA"],c:2,e:"Puede tenerlo."},
+
+{q:"6. El Doc OACI que lista aeródromos es:",a:["8585","8643","7910","4444"],c:2,e:"Indicadores de lugar."},
+{q:"7. Un aeródromo cerrado definitivamente:",a:["Mantiene código","Pierde indicador","Cambia a IATA","Usa NOTAM"],c:1,e:"Se retira."},
+{q:"8. Un indicador con sufijo Z suele indicar:",a:["Aeródromo militar","Helipuerto","Dependencia ATS","Zona prohibida"],c:2,e:"Dependencia ATS."},
+{q:"9. Un error común es usar códigos IATA en:",a:["Billetes","Equipajes","Planes de vuelo","Gestión comercial"],c:2,e:"En FPL se usa OACI."},
+{q:"10. El plan de vuelo utiliza códigos:",a:["IATA","ATA","OACI","SSIM"],c:2,e:"Siempre OACI."},
+
+{q:"11. El designador OACI de operador tiene:",a:["2 letras","3 letras","4 letras","3 números"],c:1,e:"Telegráfico."},
+{q:"12. El designador IATA de operador tiene:",a:["1 letra","2 letras","3 letras","4 letras"],c:1,e:"Comercial."},
+{q:"13. Un operador puede tener:",a:["Un solo código","Solo OACI","OACI e IATA distintos","Código único mundial"],c:2,e:"Diferentes usos."},
+{q:"14. El designador telefónico se publica en:",a:["Doc 4444","Doc 8585","Doc 8643","AIP"],c:1,e:"Lista de explotadores."},
+{q:"15. En radiotelefonía nunca se usa:",a:["Indicador OACI","Indicativo telefónico","Matrícula","Tipo aeronave"],c:0,e:"Trampa clásica."},
+
+{q:"16. El código IATA de un aeródromo puede:",a:["Cambiar frecuentemente","Ser asignado a ciudad","Identificar FIR","Usarse en ATS"],c:1,e:"Uso comercial."},
+{q:"17. Un mismo código IATA puede corresponder a:",a:["Dos aeródromos","Una ciudad","Dos FIR","Dos Estados"],c:1,e:"City code."},
+{q:"18. IATA no asigna:",a:["Códigos aeropuerto","Códigos operador","Indicadores FIR","Códigos de tipo"],c:2,e:"No FIR."},
+{q:"19. IATA se centra en:",a:["Seguridad","Regulación","Aspectos comerciales","ATS"],c:2,e:"Rol principal."},
+{q:"20. Confundir IATA con OACI puede afectar a:",a:["Marketing","Seguridad operacional","Costes","Imagen"],c:1,e:"Pregunta trampa."},
+
+{q:"21. La marca de nacionalidad precede a:",a:["Tipo","Operador","Matrícula","Designador"],c:2,e:"Siempre primero."},
+{q:"22. En España una matrícula típica comienza por:",a:["EA-","EC-","LE-","IB-"],c:1,e:"EC-."},
+{q:"23. La matrícula identifica:",a:["Modelo","Estado y aeronave","Operador","Categoría"],c:1,e:"Única."},
+{q:"24. Dos aeronaves no pueden tener:",a:["Mismo operador","Misma matrícula","Mismo tipo","Mismo WTC"],c:1,e:"Prohibido."},
+{q:"25. El Anexo OACI que regula esto es:",a:["6","7","8","11"],c:1,e:"Marcas y matrículas."},
+
+{q:"26. La categoría WTC se basa en:",a:["Velocidad","Envergadura","MTOW","Tipo motor"],c:2,e:"Peso máximo."},
+{q:"27. Un avión <7.000 kg es:",a:["Medium","Heavy","Light","Super"],c:2,e:"Categoría L."},
+{q:"28. La categoría SUPER es:",a:["OACI","RECAT","Solo Airbus","Operativa local"],c:1,e:"RECAT-EU."},
+{q:"29. RECAT-EU afecta a:",a:["Clasificación","Separación","Plan de vuelo","Indicativos"],c:1,e:"Separaciones."},
+{q:"30. El piloto no declara RECAT en:",a:["Casilla 9","Casilla 18","Casilla 7","Casilla 10"],c:0,e:"No se declara."},
+
+{q:"31. El designador OACI de tipo indica:",a:["Familia","Configuración","Tipo exacto","Categoría"],c:2,e:"Tipo aeronave."},
+{q:"32. Los designadores de tipo se publican en:",a:["Doc 7910","Doc 8585","Doc 8643","SSIM"],c:2,e:"Tipos aeronave."},
+{q:"33. Un avión con dos motores turbojet se codifica:",a:["L2J","L2T","LJ2","2LJ"],c:0,e:"Orden correcto."},
+{q:"34. El carácter T indica:",a:["Turbojet","Turbohélice","Tren","Transporte"],c:1,e:"Propulsión."},
+{q:"35. Un helicóptero se identifica con:",a:["L","H","G","R"],c:1,e:"Helicopter."},
+
+{q:"36. Un avión anfibio se codifica como:",a:["L","S","A","G"],c:2,e:"Amphibian."},
+{q:"37. Un hidroavión puro es:",a:["A","S","L","H"],c:1,e:"Seaplane."},
+{q:"38. Un girocóptero es:",a:["H","G","L","A"],c:1,e:"Gyrocopter."},
+{q:"39. El número de motores se indica con:",a:["Letra","Número","Sufijo","Prefijo"],c:1,e:"2,3,4…"},
+{q:"40. El carácter C indica:",a:["Carga","Civil","Motores acoplados","Comercial"],c:2,e:"Trampa fina."},
+
+{q:"41. Un error frecuente es confundir:",a:["WTC y RECAT","OACI e IATA","Tipo y matrícula","Todas"],c:3,e:"Muy ENAIRE."},
+{q:"42. El uso correcto de códigos evita:",a:["Costes","Ambigüedades","Retrasos","Marketing"],c:1,e:"Objetivo principal."},
+{q:"43. En fraseología se usa:",a:["IATA","OACI","Indicativo telefónico","Matrícula"],c:2,e:"Radio."},
+{q:"44. El indicativo incluye:",a:["Código operador + número","Solo matrícula","Tipo aeronave","WTC"],c:0,e:"Formato estándar."},
+{q:"45. El número de vuelo es asignado por:",a:["OACI","IATA","Operador","AIP"],c:2,e:"Compañía."},
+
+{q:"46. El mismo operador puede usar:",a:["Un solo callsign","Varios callsigns","Solo matrícula","Solo número"],c:1,e:"Casos especiales."},
+{q:"47. Un cambio de callsign se publica en:",a:["NOTAM","Doc 8585","AIP","SSIM"],c:1,e:"Designadores."},
+{q:"48. Los códigos no normalizados generan:",a:["Flexibilidad","Riesgo","Eficiencia","Ahorro"],c:1,e:"Seguridad."},
+{q:"49. El objetivo final de esta codificación es:",a:["Velocidad","Identificación inequívoca","Control económico","Imagen"],c:1,e:"Clave."},
+{q:"50. Este tema es crítico para:",a:["Marketing","ATS","Pasajeros","Carga"],c:1,e:"Operaciones ATS."}
+];
+
+let score=0, errors=0;
+const quiz=document.getElementById("quiz");
+
+questions.forEach(q=>{
+const div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p><b>${q.q}</b></p>`;
+const opts=document.createElement("div");
+opts.className="options";
+q.a.forEach((opt,j)=>{
+const b=document.createElement("button");
+b.innerText=String.fromCharCode(97+j)+") "+opt;
+b.onclick=()=>{
+if(b.classList.contains("correct")||b.classList.contains("wrong")) return;
+if(j===q.c){ b.classList.add("correct"); score++; }
+else{ b.classList.add("wrong"); errors++; opts.children[q.c].classList.add("correct"); }
+document.getElementById("score").innerText=`Aciertos: ${score} | Errores: ${errors}`;
+const exp=document.createElement("div");
+exp.className="explanation";
+exp.innerText=q.e;
+div.appendChild(exp);
+};
+opts.appendChild(b);
+});
+div.appendChild(opts);
+quiz.appendChild(div);
+});
+
+function finishTest(){
+const nota=Math.max(0, score - errors*0.33).toFixed(2);
+const final=document.getElementById("final");
+final.style.display="block";
+final.innerHTML=`<h2>Resultado final</h2><p><b>${nota} / 50</b></p><p><b>${nota>=25?"APROBADO":"SUSPENSO"}</b></p>`;
+}
+</script>
+</body>
+</html>
